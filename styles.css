@@ -2577,8 +2577,10 @@ html.reduced-motion .hand-ring.b {
    another in reviews 2026-11-18/19 and 2026-11-25 to 11-27). At the end, on the same screen, x = 4 is written in under it
    all, red (not a solution) or green (the solution) (review, 2026-11-20: "Do not make separate screen…
    X is equal to 4 come downside in red"; the working had faded away, leaving x = 4 by itself:
-   2026-11-18/19). */
-.notebook .nb-row.try {
+   2026-11-18/19). The try is gold only while its own line is said ("Let's try x = 4. Find…", .now, till
+   "Find"), then plain like the rows under it, so its x never looks lit all through the check (asked
+   2026-12-04: "x is highlighted every time"). */
+.notebook .nb-row.try.now {
   color: #ffd84d;
 }
 .notebook .nb-row.try .tw {
@@ -2948,6 +2950,11 @@ body.checking .cp-side.try .tw {
 }
 body.checking .cp-side.try .xval {
   display: inline-block;
+}
+/* once the voice moves on to the left-hand side, the try goes back to the plain ink of the rows round it
+   (js/ui.js, checkPanel.lhsRow): x is lit only while it is talked about (asked 2026-12-04) */
+body.checking .cp-side.try.past > * {
+  color: inherit; /* (the LHS and RHS rows' own ink) */
 }
 /* the ending, under all the working on the same screen: x = 4 in red, not a solution; x = 6 in green,
    the solution (review, 2026-11-20: "X is equal to 4 come downside in red") */
@@ -4505,6 +4512,11 @@ html.lite #title .t-drift {
   color: #ffd84d;
   background: transparent;
   box-shadow: none;
+  text-shadow: 0 0 8px rgba(255, 216, 77, 0.7), 0 0 24px rgba(255, 190, 40, 0.45);
+}
+/* the recap's = lit as the voice says "the equals sign" (asked 2026-12-04), in the gold of a lit sign */
+.activity .tok.glow-eq {
+  color: #ffd84d;
   text-shadow: 0 0 8px rgba(255, 216, 77, 0.7), 0 0 24px rgba(255, 190, 40, 0.45);
 }
 /* The whole statement pointed out (the recap's Equation): it glows green, the Equation's colour,

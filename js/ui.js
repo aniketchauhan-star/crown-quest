@@ -2085,6 +2085,7 @@
     // The left side is written in as the voice names it (line: the line being said; cue: its words,
     // "LHS"), with the value already in for x.
     async lhsRow(line, cue) {
+      this.xRow.classList.add("past"); // (the try's gold goes as the voice moves on: styles.css)
       await writePieces(this.pieces(this.lhs), line, cue);
       await CQ.run.wait(200);
     },

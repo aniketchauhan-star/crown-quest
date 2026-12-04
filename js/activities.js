@@ -443,7 +443,10 @@
             void el.offsetWidth;
             el.className = now;
           }
-          rowCls[key] = el.className + (r.lit ? " " + r.lit.cls : "");
+          // (r.unlit = { cue, cls }: those classes come off on a word: the try's gold, as the voice moves on)
+          const off = r.unlit ? r.unlit.cls.split(" ") : [];
+          rowCls[key] = (el.className + (r.lit ? " " + r.lit.cls : "")).split(" ").filter((k) => k && !off.includes(k)).join(" ");
+          if (r.unlit) this.onCue(r.unlit.cue, sig, () => el.classList.remove(...off));
           // r.lit = { cue, cls }: it lights up on a word (the try, as what it means is said; the side
           // before, faded a little as the voice moves on to the other side; both sides, in their
           // colours, on "two sides"). cls: one class or more.
@@ -833,8 +836,11 @@
     // symbol that represents a value.' (Highlight x only. No label.) 2. 'Here, x is the variable. Its value
     // is unknown.' (Keep x highlighted and reveal the Variable label beneath it.)"): x lit, with its crown,
     // on both; the Variable label comes in under x as the voice says "x is the variable" (as it came on
-    // "…our variable is x" when this was one line: review, 2026-11-07)
-    { id: "l4-11", s: { hl: ["x"], bal: "crown" } },
+    // "…our variable is x" when this was one line: review, 2026-11-07). On the first, x and its crown light
+    // only as the voice says "a symbol" (the symbol is x): nothing is lit while the line talks of a
+    // variable in general (asked 2026-12-04: "x should highlight where we're talking about x"; it was lit
+    // all through the line).
+    { id: "l4-11", s: { hl: ["x"], bal: "crown", cue: { hl: "a symbol", bal: "a symbol" } } },
     { id: "l4-11b", s: { hl: ["x"], bal: "crown", tags: [{ ids: "x", text: F.variable, color: "var", cue: "x is our variable" }] }, gem: "variable" },
     // No box round x + 2, so its labels read clearly; each label comes in as the voice names it (review,
     // 2026-11-07: "We don't need a box around x + 2 so that the labelling becomes clear. Labelling
@@ -862,11 +868,12 @@
       },
       gem: "constant",
     },
-    // x + 2 glows with the crown and the two coins all along, as on "Now look at x + 2" (all of it, its +
-    // too: asked 2026-12-04); its bracket and the Algebraic expression label come in as the voice names it
-    // (review, 2026-11-13: "Highlight x + 2 and the crown with two coins together. Keep the bracket under
-    // x + 2 only. Reveal Algebraic expression when the VO names it")
-    { id: "l4-14", s: { hl: LHS, bal: "left", tags: [{ ids: LHS, text: F.expression, color: "expr", bracket: true, cue: "the algebraic" }] }, gem: "expression" },
+    // x + 2 glows with the crown and the two coins, all of it, its + too (asked 2026-12-04), and its
+    // bracket and the Algebraic expression label come in, all as the voice says "the algebraic
+    // expression" (review, 2026-11-13: "Highlight x + 2 and the crown with two coins together. Keep the
+    // bracket under x + 2 only. Reveal Algebraic expression when the VO names it"; asked 2026-12-04: a
+    // sign lights only when the voice talks about it, so not from "Together, they…" as until then)
+    { id: "l4-14", s: { hl: LHS, bal: "left", cue: { hl: "the algebraic", bal: "the algebraic" }, tags: [{ ids: LHS, text: F.expression, color: "expr", bracket: true, cue: "the algebraic" }] }, gem: "expression" },
     // the level beam and = light up together, in gold, as the voice says "equals" (review, 2026-11-13:
     // "Highlight the level beam and = together when the VO says 'equals'"; the whole balance used to
     // glow, and = to pulse, from the start of the line)
@@ -894,12 +901,15 @@
     // drawn round it; its label only comes in as the voice names it ("the left-hand side"). The same
     // for 7 and the right-hand side. The = stays outside both boxes. (Review, 2026-11-07: "Please sync
     // the animations with the VO… Keep both labels hidden initially and leave the equal sign outside
-    // the boxes.")
+    // the boxes.") The = lights as the voice says "the equals sign" and goes back to plain on "is called",
+    // as the side's name comes in (asked 2026-12-04: "when we're talking about the equal sign, the equal
+    // sign highlighted").
     {
       id: "l4-17",
       s: {
         lhs: true,
-        cue: { lhs: "to the left" },
+        hl: ["eq"],
+        cue: { lhs: "to the left", hl: "equals sign", hlOut: "is called" },
         tags: [{ ids: LHS, text: F.lhs, color: "lhs", box: true, boxCue: "to the left", cue: "called the left-hand" }],
       },
       gem: "lhs",
@@ -909,7 +919,8 @@
       s: {
         lhs: true,
         rhs: true,
-        cue: { rhs: "to the right" },
+        hl: ["eq"],
+        cue: { rhs: "to the right", hl: "equals sign", hlOut: "is called" },
         tags: [
           { ids: LHS, text: F.lhs, color: "lhs", box: true, fade: "to the right" },
           { ids: "seven", text: F.rhs, color: "rhs", box: true, row: 1, boxCue: "to the right", cue: "called the right-hand" },
@@ -940,7 +951,10 @@
   const lhsText = (v, s) => `${UI.lhs} = ${v} + 2 = ${s}`;
   const rhsText = `${UI.rhs} = 7`;
   const tryRow = (v, more) => Object.assign({ t: tryText(v), cls: "try side" }, more);
-  const tryWrite = (v) => tryRow(v, { write: [{ cue: "try", text: `${UI.tryWord} x =` }, { cue: `${v}.`, text: String(v) }] });
+  // (the row is gold, lit, only while its own line is said, until "Find…": then it is plain like the rows
+  // under it, so its x doesn't look lit all through the check; asked 2026-12-04: "x is highlighted every
+  // time")
+  const tryWrite = (v, off) => tryRow(v, { cls: "try side now", unlit: { cue: off, cls: "now" }, write: [{ cue: "try", text: `${UI.tryWord} x =` }, { cue: `${v}.`, text: String(v) }] });
   const lhsWrite = (v, s) => ({ t: lhsText(v, s), cls: "side lit lhs", write: [{ cue: "left-hand", text: `${UI.lhs} =` }, { text: `${v} + 2` }, { cue: "side is", text: "=" }, { cue: `${s}.`, text: String(s) }] });
   const rhsWrite = { t: rhsText, cls: "side lit rhs", write: [{ cue: "right-hand", text: `${UI.rhs} =` }, { cue: "7.", text: "7" }] };
   // the ending's first screen: the working as it is, both sides lit with their pans on "two sides" ("Both
@@ -990,7 +1004,7 @@
     },
     // "Let's check 4. Replace x with 4…": Try x = 4 written under the equation (its 4 as "4" is said); x
     // lights up as "Replace x" is said (the x that gets the 4), until "find the value"
-    { id: "l4-25", s: { hl: ["x"], cue: { hl: "try x", hlOut: "Find the" }, rows: [tryWrite(4)], steps: [{ restore: true }] } },
+    { id: "l4-25", s: { hl: ["x"], cue: { hl: "try x", hlOut: "Find the" }, rows: [tryWrite(4, "Find the")], steps: [{ restore: true }] } },
     // "The left-hand side is 6.": LHS = 4 + 2 = 6 written as it is said; x + 2 and the left pan's things
     // (the crown and its two coins) light up teal on "left-hand"
     {
@@ -1022,7 +1036,7 @@
     },
     // "Now, let's check 5…": the 4 coins go and the crown is back (level again), the working for 4 is
     // cleared, and Try x = 5 is written (its 5 as "5" is said)
-    { id: "l4-27", clear: true, s: { hl: ["x"], cue: { hl: "try x", hlOut: "Find both" }, rows: [tryWrite(5)], steps: [{ restore: true }] } },
+    { id: "l4-27", clear: true, s: { hl: ["x"], cue: { hl: "try x", hlOut: "Find both" }, rows: [tryWrite(5, "Find both")], steps: [{ restore: true }] } },
     {
       id: "l4-28",
       s: { lhs: true, cue: { lhs: "left-hand" }, rows: [tryRow(5), lhsWrite(5, 7)], steps: [{ restore: true }, { cue: "left-hand", side: "left" }] },
@@ -2032,13 +2046,21 @@
     // its label, and the word written in.
     // (look: the words on which the part lights up, the labels before it fading back, when they come
     // before its name: "The expression to the left of the equals sign…")
-    const nameIt = async (part, text, cue, lookCue) => {
+    // (eqCue: the words on which the = lights, "equals sign", going back to plain as the part is named:
+    // asked 2026-12-04, "when we're talking about the equal sign, the equal sign highlighted")
+    const eqTok = eqn.querySelector('.tok[data-id="eq"]');
+    const nameIt = async (part, text, cue, lookCue, eqCue) => {
       if (lookCue) {
         await CQ.run.when(untilSaid(text, lookCue));
         fadeBack(BEFORE[part.name] || []);
         part.light();
       }
+      if (eqCue) {
+        await CQ.run.when(untilSaid(text, eqCue));
+        eqTok.classList.add("glow-eq");
+      }
       await CQ.run.when(untilSaid(text, cue));
+      if (eqCue) eqTok.classList.remove("glow-eq");
       if (!lookCue) {
         fadeBack(BEFORE[part.name] || []);
         part.light();
@@ -2060,7 +2082,7 @@
     // then its parts, one line each: the variable, the equation, the LHS, the RHS
     for (let i = 0; i < c.panels.length; i++) {
       const P = c.panels[i];
-      await Promise.all([nameIt(parts[i], P.text, P.cue, P.look), CQ.say(P.id, { text: P.text })]);
+      await Promise.all([nameIt(parts[i], P.text, P.cue, P.look, P.eq), CQ.say(P.id, { text: P.text })]);
     }
     // the whole summary on the one equation, for a good look, all four labels clear again (review,
     // 2026-11-07: "At the end, retain the single equation with all four labels clearly spaced"), x + 4
