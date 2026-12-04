@@ -2281,6 +2281,24 @@ html.reduced-motion .hand-ring.b {
 .eq-strip .st {
   display: inline-block;
 }
+/* a sign of x + 2 = 7 as the voice says it ("So, x + 2 = 7."): it glows softly in the gold of a lit sign,
+   keeping its outline, in the strip and on x + 2's flying copy (asked 2026-12-04: "This plus sign should
+   also highlight with the voice"; js/flow.js, runL4a, sayLit); on the way to the formula screen it goes
+   back to plain with the rest of the strip, as the dark comes in */
+.eq-strip .st.said,
+.piece .sg.said {
+  color: #ffd84d;
+  text-shadow: var(--scene-line), 0 0 0.12em rgba(255, 200, 40, 0.65);
+}
+.eq-strip:not(.to-board) .st,
+.piece .sg {
+  transition: color 0.35s ease-out, text-shadow 0.35s ease-out;
+}
+.eq-strip.to-board .st.said {
+  color: #fffaf0;
+  text-shadow: none;
+  transition: color 1.2s ease, text-shadow 1.2s ease;
+}
 .eq-strip.to-board,
 .eq-strip.to-board .es.b {
   color: #fffaf0;
