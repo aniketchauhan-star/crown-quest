@@ -47,6 +47,10 @@
     { t: "7", id: "seven", k: "num" },
   ];
   const LHS = ["x", "plus", "two"];
+  // the words on which x, + and 2 each light as the voice reads "x + 2" (s.cue.hlBy), one after another;
+  // before: the words just ahead of the x in the line ("expression "), so the cue finds that x and not
+  // an earlier one
+  const SAY_X2 = (before) => ({ x: before + "x", plus: "x +", two: "+ 2" });
 
   // The formula screen. The view glides (zooms in and pans) until the balance stands at the left of
   // the screen, on its own ground, bright and sharp, while the rest of the scene goes soft and dark
@@ -851,7 +855,11 @@
     // All of x + 2 lights up, its + too: the + is part of the expression (asked 2026-12-04: "algebraic
     // expression btae wha + highlight ni hua"; from 2026-11-19, "plus sign will not highlighted", only x and
     // 2 lit). (The working's "same on both sides" marks still light the number only: CQ.rich, lightTerm.)
-    { id: "l4-12", s: { hl: LHS, bal: "left", cue: { hl: "x", bal: "x" } } },
+    // Each sign lights, softly, on its own word as the voice reads "x + 2": x, then +, then 2, and the
+    // crown and two coins as the voice names them (asked 2026-12-04: "the voice we are talking about plus
+    // sign, that plus sign should also highlight… two, then highlight 2, x highlight x"; all of x + 2 and
+    // the pan lit at once on "x" until then).
+    { id: "l4-12", s: { hl: LHS, bal: "left", cue: { hl: "x", hlBy: SAY_X2(""), bal: "the crown" } } },
     // each label comes in as the voice names it, lighting its sign in its colour and what it stands for
     // on the balance: variable and the crown for x, addition and both for + as the voice joins them
     // ("and"), then constant and the two coins for 2 (review, 2026-11-13; the line's "We add them
@@ -872,12 +880,16 @@
     // bracket and the Algebraic expression label come in, all as the voice says "the algebraic
     // expression" (review, 2026-11-13: "Highlight x + 2 and the crown with two coins together. Keep the
     // bracket under x + 2 only. Reveal Algebraic expression when the VO names it"; asked 2026-12-04: a
-    // sign lights only when the voice talks about it, so not from "Together, they…" as until then)
-    { id: "l4-14", s: { hl: LHS, bal: "left", cue: { hl: "the algebraic", bal: "the algebraic" }, tags: [{ ids: LHS, text: F.expression, color: "expr", bracket: true, cue: "the algebraic" }] }, gem: "expression" },
+    // sign lights only when the voice talks about it, so not from "Together, they…" as until then). The
+    // bracket and label come on "the algebraic"; then x, + and 2 light one by one as the voice reads
+    // "x + 2", the crown and coins with the whole of it on "2" (asked 2026-12-04: each sign on its word).
+    { id: "l4-14", s: { hl: LHS, bal: "left", cue: { hl: "the algebraic", hlBy: SAY_X2("expression "), bal: "+ 2" }, tags: [{ ids: LHS, text: F.expression, color: "expr", bracket: true, cue: "the algebraic" }] }, gem: "expression" },
     // the level beam and = light up together, in gold, as the voice says "equals" (review, 2026-11-13:
     // "Highlight the level beam and = together when the VO says 'equals'"; the whole balance used to
-    // glow, and = to pulse, from the start of the line)
-    { id: "l4-15", s: { hl: ["eq"], cue: { hl: "2 =" }, beam: "2 =" } },
+    // glow, and = to pulse, from the start of the line). Each sign of x + 2 = 7 lights, softly, on its
+    // own word as the voice reads it (asked 2026-12-04: "the voice we are talking about plus sign, that
+    // plus sign should also highlight"; only = lit until then).
+    { id: "l4-15", s: { hl: EQ_X2.map((t) => t.id), cue: { hl: "2 =", hlBy: Object.assign(SAY_X2("shows "), { eq: "2 =", seven: "= 7" }) }, beam: "2 =" } },
     // "…says two expressions have equal values…": the two expressions light up one after the other, x + 2
     // on "two", then 7 on "have" (review, 2026-11-18: "when we are saying the two expressions have equal
     // values, highlight first x + 2 and then 7"), then = as the voice says "equal values"; at the end of

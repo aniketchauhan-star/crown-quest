@@ -899,7 +899,7 @@
     const l45 = CQ.T("l4-5");
     const said5 = say("l4-5");
     await R.when(untilSaid(l45, "mass x"));
-    const lx = worldLabel(`<span class="xl-x">${CQ.rich("x")}</span> <span class="xl-rest">${CQ.rich("+ 2")}</span>`, b.ends.left.x, under, "xlabel wide");
+    const lx = worldLabel(`<span class="xl-x">${CQ.rich("x")}</span> <span class="xl-rest"><span class="xl-s">+</span> <span class="xl-s">${CQ.rich("2")}</span></span>`, b.ends.left.x, under, "xlabel wide");
     const lxX = lx.querySelector(".xl-x");
     const lxRest = lx.querySelector(".xl-rest");
     CQ.hideNow(lxRest);
@@ -908,8 +908,10 @@
     glowCrown(false);
     // "Together, the crown and coins weigh x + 2 units.": on "crown" the crown glows and its x lights
     // up with it; on "coins" the two coins glow (the crown resting) and + 2 comes in beside the x,
-    // under them; on "weigh" the crown and the coins glow together, under them x + 2, which swells
-    // as the voice says it.
+    // under them; on "weigh" the crown and the coins glow together, under them x + 2, each sign of which
+    // swells, lightly, on its own word as the voice reads it: x, then +, then 2 (asked 2026-12-04: "the
+    // voice we are talking about plus sign, that plus sign should also highlight"; the whole label
+    // swelled at once on "x" until then).
     const l46 = CQ.T("l4-6");
     const said6 = say("l4-6");
     await R.when(untilSaid(l46, "crown"));
@@ -922,8 +924,14 @@
     CQ.audio.play("ui.pop");
     await R.when(untilSaid(l46, "coins weigh"));
     look(() => panEls("left")().concat(lx));
+    const swell = (el) => CQ.anim(el, [{ scale: "1" }, { scale: "1.22", offset: 0.4 }, { scale: "1" }], { duration: 560, easing: "ease-out", keep: false });
+    const [lxPlus, lxTwo] = lx.querySelectorAll(".xl-s");
     await R.when(untilSaid(l46, "weigh x"));
-    CQ.anim(lx, [{ scale: "1" }, { scale: "1.18", offset: 0.4 }, { scale: "1" }], { duration: 700, easing: "ease-out", keep: false });
+    swell(lxX);
+    await R.when(untilSaid(l46, "x +"));
+    swell(lxPlus);
+    await R.when(untilSaid(l46, "+ 2"));
+    swell(lxTwo);
     await said6;
     b.clearGlow();
     // "They balance 7 units on the other side.": 7 comes under the right pan, and its seven coins glow,

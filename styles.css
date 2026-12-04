@@ -1222,7 +1222,8 @@ html[data-shade] .stage-edge::after {
 }
 /* Level 4's x + 2 under the left pan, built with the voice: x, then + 2 (js/flow.js, runL4a) */
 .wlabel .xl-x,
-.wlabel .xl-rest {
+.wlabel .xl-rest,
+.wlabel .xl-s {
   display: inline-block;
 }
 /* the x's own face (taller lines than the round letters) never makes a label's line taller: x + 2 under
