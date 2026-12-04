@@ -686,9 +686,9 @@
     // A label that names a sign lights it as it comes in, in the label's colour, and what it stands for on
     // the balance (Level 4: "Here x is a variable, and 2 is a constant. We add them together." Review,
     // 2026-11-13: "Reveal labels with the VO: Variable → Constant → Addition, highlighting each matching
-    // symbol. Highlight the crown for x, then the two coins for 2. +: Highlight the plus sign"; since
-    // 2026-11-19 the + is not lit: "plus sign will not highlighted"). L = { ids, tok: the colour ("var",
-    // "const"; none: the sign stays plain), pan: panLights' }.
+    // symbol. Highlight the crown for x, then the two coins for 2. +: Highlight the plus sign"; the + was
+    // plain from 2026-11-19 to 2026-12-04). L = { ids, tok: the colour ("var", "op", "const"; none: the
+    // sign stays plain), pan: panLights' }.
     lightTag(L) {
       const eqn = this.content.querySelector(".eqn");
       L.ids.forEach((id) => {
@@ -842,30 +842,31 @@
     // x + 2 lights up together with the crown and the two coins, all in the same soft gold, and no copy
     // of them stands over the equation (review, 2026-11-13: "Highlight x + 2 together with the crown and
     // two coins. Remove the duplicate crown and coins above the equation"; s.mini is no longer used).
-    // Only x and 2 light up: the + between them stays plain, as everywhere (asked 2026-11-19: "plus sign
-    // will not highlighted. Only digit highlight… Do this in all game").
-    { id: "l4-12", s: { hl: ["x", "two"], bal: "left", cue: { hl: "x", bal: "x" } } },
+    // All of x + 2 lights up, its + too: the + is part of the expression (asked 2026-12-04: "algebraic
+    // expression btae wha + highlight ni hua"; from 2026-11-19, "plus sign will not highlighted", only x and
+    // 2 lit). (The working's "same on both sides" marks still light the number only: CQ.rich, lightTerm.)
+    { id: "l4-12", s: { hl: LHS, bal: "left", cue: { hl: "x", bal: "x" } } },
     // each label comes in as the voice names it, lighting its sign in its colour and what it stands for
     // on the balance: variable and the crown for x, addition and both for + as the voice joins them
     // ("and"), then constant and the two coins for 2 (review, 2026-11-13; the line's "We add them
-    // together", on which addition came last, is not in the text of 2026-11-19). The + itself stays
-    // plain, its label joined to it by its line (no plus sign lit anywhere: asked 2026-11-19).
+    // together", on which addition came last, is not in the text of 2026-11-19). The + lights in its
+    // label's blue (asked 2026-12-04; it stayed plain from 2026-11-19).
     {
       id: "l4-13",
       s: {
         tags: [
           { ids: "x", text: F.variableWord, color: "var", cue: "x is a variable", lights: { tok: "var", pan: "crown" } },
-          { ids: "plus", text: F.addition, color: "op", row: 1, cue: "variable, and", lights: { pan: "both" } },
+          { ids: "plus", text: F.addition, color: "op", row: 1, cue: "variable, and", lights: { tok: "op", pan: "both" } },
           { ids: "two", text: F.constant, color: "const", cue: "2 is a constant", lights: { tok: "const", pan: "coins" } },
         ],
       },
       gem: "constant",
     },
-    // x + 2 glows with the crown and the two coins all along, as on "Now look at x + 2" (x and 2: the +
-    // stays plain); its bracket and the Algebraic expression label come in as the voice names it (review,
-    // 2026-11-13: "Highlight x + 2 and the crown with two coins together. Keep the bracket under x + 2
-    // only. Reveal Algebraic expression when the VO names it")
-    { id: "l4-14", s: { hl: ["x", "two"], bal: "left", tags: [{ ids: LHS, text: F.expression, color: "expr", bracket: true, cue: "the algebraic" }] }, gem: "expression" },
+    // x + 2 glows with the crown and the two coins all along, as on "Now look at x + 2" (all of it, its +
+    // too: asked 2026-12-04); its bracket and the Algebraic expression label come in as the voice names it
+    // (review, 2026-11-13: "Highlight x + 2 and the crown with two coins together. Keep the bracket under
+    // x + 2 only. Reveal Algebraic expression when the VO names it")
+    { id: "l4-14", s: { hl: LHS, bal: "left", tags: [{ ids: LHS, text: F.expression, color: "expr", bracket: true, cue: "the algebraic" }] }, gem: "expression" },
     // the level beam and = light up together, in gold, as the voice says "equals" (review, 2026-11-13:
     // "Highlight the level beam and = together when the VO says 'equals'"; the whole balance used to
     // glow, and = to pulse, from the start of the line)
@@ -876,15 +877,16 @@
     // the line the whole equation is outlined and its Equation label comes in under it (review,
     // 2026-11-07: "equation should come at the end of the VO"; "it can come below"; 2026-11-13: "Remove
     // the large frame around the balance. Highlight = when the VO says 'equal values.' Then highlight the
-    // complete equation and reveal Equation beneath it" — nothing on the balance glows on this line). Of
-    // x + 2, x and 2 light up, the + staying plain (asked 2026-11-19).
+    // complete equation and reveal Equation beneath it" — nothing on the balance glows on this line). All
+    // of x + 2 lights up, its + too, so the whole equation is lit (asked 2026-12-04: "equation ke time bhi
+    // ni hua"; the + stayed plain from 2026-11-19).
     {
       id: "l4-16",
       s: {
-        hl: ["x", "two", "seven", "eq"],
+        hl: ["x", "plus", "two", "seven", "eq"],
         outline: true,
         outlineLabel: F.equation,
-        cue: { hl: "equal values", hlBy: { x: "says two", two: "says two", seven: "expressions have" }, outline: "an equation." },
+        cue: { hl: "equal values", hlBy: { x: "says two", plus: "says two", two: "says two", seven: "expressions have" }, outline: "an equation." },
       },
       gem: "equation",
     },
@@ -1109,13 +1111,14 @@
   }
 
   // The balance fades out (op 0: the label activity is about another equation) and back in (op 1).
-  CQ.balanceTo = function (op, ms) {
-    const l = CQ.world.balanceLayer;
+  // A layer of the world fades from how it is now to op (1: back to its own look); the balance's, by name.
+  CQ.layerTo = function (l, op, ms) {
     const from = parseFloat(getComputedStyle(l).opacity);
     l.style.opacity = op >= 1 ? "" : String(op);
     if (from === op) return Promise.resolve();
     return CQ.anim(l, [{ opacity: from }, { opacity: op }], { duration: ms || 600, easing: "ease", keep: false, essential: true });
   };
+  CQ.balanceTo = (op, ms) => CQ.layerTo(CQ.world.balanceLayer, op, ms);
 
   // ------------------------------------------------------------------ shared board for activities
   // opts.still: the board doesn't grow in (its content comes in by itself: the label activity)
@@ -2097,68 +2100,14 @@
     CQ.el("div", "nb-dim", wrap);
     CQ.soft.set("activity", []);
     // The scene's Zippy rests meanwhile, unseen under the dark (no small Zippy in the corner: user,
-    // 2026-11-27); a small balance stands at the right, level, tipping a moment at a wrong answer (design
-    // review, 2026-11-23: "keep a scale visible in Practice"; until then the problems had the screen to
-    // themselves)
+    // 2026-11-27). Behind the equations there is only the soft, dark jungle: the big balance and sleeping
+    // Grumble fade away as the board comes in, and no small balance stands beside it (asked 2026-12-04,
+    // of the small balance at the right, circled, and the blurred balance right behind x + 6 = 17:
+    // "background distracting". The small one, its sides on its pans, had stood there since the design
+    // review of 2026-11-23: "keep a scale visible in Practice"). resetScene brings them back elsewhere.
     setTimeout(() => wrap.isConnected && CQ.zippy.setVisible(false), 700);
-    // (the two sides of the equation stand on its pans, "x + 6" and "17", and change as it is solved: what
-    // a step takes away rises off both pans, a step that divides or multiplies shows it on both; design
-    // review, 2026-11-23: "take 6 coins off both pans on a scale")
-    const scale = CQ.el("div", "pr-scale", wrap);
-    scale.setAttribute("aria-hidden", "true");
-    scale.appendChild(CQ.miniBalance({ width: 230, left: { tag: "" }, right: { tag: "" } }));
-    const panTag = (k) => scale.querySelector(`.mb-pan-${k} .mini-tag`);
-    const setSides = (l, r, pop) => {
-      [
-        ["l", l],
-        ["r", r],
-      ].forEach(([k, t]) => {
-        const e = panTag(k);
-        if (!e) return;
-        e.innerHTML = CQ.rich(String(t));
-        if (pop) CQ.anim(e, [{ opacity: 0, transform: "translate(-50%, -100%) scale(.6)" }, { opacity: 1, transform: "translate(-50%, -100%) scale(1)" }], { duration: 360, easing: CQ.EASE.back, keep: false });
-      });
-    };
-    // what a step does, on both pans: "6" rises off each (taking away or adding), or "÷ 3" / "× 4" shows
-    // on each a moment
-    const stepOnScale = async (op) => {
-      if (!op) return;
-      const s0 = scale.getBoundingClientRect();
-      const k = CQ.stage.scale;
-      const marks = ["l", "r"].map((side) => {
-        const t = panTag(side);
-        const r = t ? t.getBoundingClientRect() : s0;
-        const m = CQ.el("div", "pr-scale-mark", scale, CQ.rich(op.show));
-        CQ.pos(m, (r.left + r.width / 2 - s0.left) / k, (r.top - s0.top) / k - 10);
-        return m;
-      });
-      CQ.audio.play("ui.swoosh", { volume: 0.4 });
-      await CQ.run.when(
-        Promise.all(
-          marks.map((m) =>
-            CQ.anim(m, [{ opacity: 0, transform: "translate(-50%, -50%) translateY(10px)" }, { opacity: 1, transform: "translate(-50%, -50%) translateY(-18px)", offset: 0.35 }, { opacity: 0, transform: "translate(-50%, -50%) translateY(-70px)" }], { duration: 1300, easing: "ease-out", essential: true })
-          )
-        )
-      );
-      marks.forEach((m) => m.remove());
-    };
-    // the step's operation, from its working row: "{{− 6}}" takes 6 off, "{{× 4}}" multiplies, a fraction
-    // over 3 divides
-    const stepOp = (work) => {
-      const m = /\{\{([+−×÷-]) ([^}]+)\}\}/.exec(work);
-      if (m) return { show: m[1] === "×" || m[1] === "÷" ? `${m[1]} ${m[2]}` : m[2] };
-      const f = /\[\[[^|]+\|([^\]]+)\]\]/.exec(work);
-      return f ? { show: `÷ ${f[1]}` } : null;
-    };
-    const tipScale = () => {
-      scale.classList.add("tip");
-      setTimeout(() => scale.isConnected && scale.classList.remove("tip"), 1500);
-    };
-    const levelScale = () => {
-      scale.classList.remove("tip");
-      const p = CQ.centerOf(scale);
-      if (p) CQ.fx.sparkle(CQ.ui.layer, p.x, p.y, 8, 70);
-    };
+    CQ.balanceTo(0, 600);
+    CQ.layerTo(CQ.world.grumbleLayer, 0, 600);
     const b = CQ.el("div", "board pr-board", wrap);
     CQ.anim(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, essential: true }); // the dark comes in softly, like the other boards'
     CQ.anim(b, [{ transform: "scale(.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 600, easing: CQ.EASE.out, essential: true });
@@ -2421,8 +2370,6 @@
 
     async function runProblem(i, first) {
       const p = P.problems[i];
-      const eqSides = p.eq.split(" = ");
-      setSides(eqSides[0], eqSides[1], true);
       // the sizes of its boards; the empty board takes the first one's
       const sz = sizes(p);
       resize(sz.ask);
@@ -2443,8 +2390,6 @@
       const right = isRight(v, p.x);
       CQ.track("answer", { activity: "practice", eq: p.eq, choice: v, correct: right });
       if (right) {
-        levelScale();
-        setSides("x", CQ.num(p.x), true);
         await CQ.run.when(ctl.right());
         await settle(ctl, true, sz.right);
         praise(1150, 420); // each equation solved: praise, over a shower of confetti
@@ -2455,7 +2400,6 @@
       // nothing is said or written (asked 2026-11-19: "glat krne pr yh text ki need ni… bs shake krdo";
       // it was "Not quite! Let's solve it together."); then, as the light fades, the answer row and its
       // tiles go, the equation stays, and the steps are written under it
-      tipScale();
       await CQ.run.when(ctl.wrong(false));
       await CQ.run.wait(450);
       ctl.done();
@@ -2474,13 +2418,11 @@
       await CQ.run.when(CQ.caption.when(st.say, st.say.split(" ")[0]));
       const workRow = await addRow(st.work, null, null, f);
       await CQ.run.when(CQ.caption.when(st.say, st.say));
-      await Promise.all([strikeCancel(workRow), stepOnScale(stepOp(st.work))]);
+      await strikeCancel(workRow);
       const ctl = await ask(st.get, st.choices);
       for (let miss = 0; ; miss++) {
         const v = await answer(ctl);
         if (isRight(v, st.answer)) {
-          levelScale();
-          setSides(st.get, CQ.num(st.answer), true);
           await CQ.run.when(ctl.right());
           await settle(ctl, !!last, last || null);
           if (last) praise(1150, 420);
@@ -2488,7 +2430,6 @@
         }
         if (v == null) return; // (no tile: the quest went on elsewhere meanwhile)
         CQ.track("answer", { activity: "practice", step: st.say, choice: v, correct: false, attempt: miss + 1 });
-        tipScale();
         await CQ.run.when(ctl.wrong(true));
         if (miss >= 1) ctl.glow(st.answer);
       }
@@ -2506,22 +2447,15 @@
       // and the finale comes straight in from it (asked 2026-11-19: "equation ke baad bacha next click
       // kre and direct yh aae"; and no "You solved all 6 equations!" screen: "This screen not
       // required"). The question bar goes, so "Find the value of x." isn't left over it. Behind the
-      // board's dark the scene becomes the finale's meanwhile: the balance, Grumble, the bars and the
-      // hanging Zippy fade away, unseen, so the last balance never shows before "Mission Complete!"
-      // (until then the board closed on them, and they stood there a moment before the finale faded
-      // them out). If the child waits, the hand taps Next.
+      // board's dark the scene becomes the finale's meanwhile: the bars and the hanging Zippy fade away,
+      // unseen, as the balance and Grumble did when practice began, so the last balance never shows
+      // before "Mission Complete!" (until then the board closed on them, and they stood there a moment
+      // before the finale faded them out). If the child waits, the hand taps Next.
       CQ.caption.hide();
-      // (Grumble goes too: no Grumble in the finale, user 2026-11-25)
+      // (Grumble stays gone: no Grumble in the finale, user 2026-11-25; resetScene brings them all back
+      // elsewhere)
       const W = CQ.world;
-      [
-        [W.balanceLayer, 0.55],
-        [W.grumbleLayer, 0],
-        [W.barLayer, 0],
-        [W.zippyLayer, 0],
-      ].forEach(([l, op]) => {
-        l.style.opacity = String(op); // (what stays once the fade is done; resetScene brings them back)
-        CQ.anim(l, [{ opacity: 1 }, { opacity: op }], { duration: 600, easing: CQ.EASE.in, keep: false, essential: true });
-      });
+      [W.balanceLayer, W.grumbleLayer, W.barLayer, W.zippyLayer].forEach((l) => CQ.layerTo(l, 0, 600));
       CQ.next.showNext(true); // (hidden while an equation is being solved)
       const nudge = () => CQ.hand.tapAt(CQ.next.tapPoint());
       CQ.idle.arm(nudge, 8000);
