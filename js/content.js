@@ -386,10 +386,11 @@ window.CONTENT = {
     panels: [
       // cue: the words that name the panel's new label (it comes in, its part lit, as they are said);
       // look: words before them on which its part lights up already ("to the left of the equals sign")
+      // eq: the words on which the = lights, until the label is named ("equals sign": asked 2026-12-04)
       { id: "recap-1", text: "A variable is a symbol that represents a value.", show: ["variable"], cue: "A variable" },
       { id: "recap-2", text: "An equation states that two expressions have equal values.", show: ["variable", "equation"], cue: "An equation" },
-      { id: "recap-3", text: "The expression to the left of the equals sign is the left-hand side.", show: ["variable", "equation", "lhs"], look: "to the left", cue: "the left-hand" },
-      { id: "recap-4", text: "The expression to the right of the equals sign is the right-hand side.", show: ["variable", "equation", "lhs", "rhs"], look: "to the right", cue: "the right-hand" },
+      { id: "recap-3", text: "The expression to the left of the equals sign is the left-hand side.", show: ["variable", "equation", "lhs"], look: "to the left", eq: "equals sign", cue: "the left-hand" },
+      { id: "recap-4", text: "The expression to the right of the equals sign is the right-hand side.", show: ["variable", "equation", "lhs", "rhs"], look: "to the right", eq: "equals sign", cue: "the right-hand" },
     ],
   },
 

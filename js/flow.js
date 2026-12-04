@@ -899,7 +899,7 @@
     const l45 = CQ.T("l4-5");
     const said5 = say("l4-5");
     await R.when(untilSaid(l45, "mass x"));
-    const lx = worldLabel(`<span class="xl-x">${CQ.rich("x")}</span> <span class="xl-rest">${CQ.rich("+ 2")}</span>`, b.ends.left.x, under, "xlabel wide");
+    const lx = worldLabel(`<span class="xl-x">${CQ.rich("x")}</span> <span class="xl-rest"><span class="xl-s">+</span> <span class="xl-s">${CQ.rich("2")}</span></span>`, b.ends.left.x, under, "xlabel wide");
     const lxX = lx.querySelector(".xl-x");
     const lxRest = lx.querySelector(".xl-rest");
     CQ.hideNow(lxRest);
@@ -908,8 +908,10 @@
     glowCrown(false);
     // "Together, the crown and coins weigh x + 2 units.": on "crown" the crown glows and its x lights
     // up with it; on "coins" the two coins glow (the crown resting) and + 2 comes in beside the x,
-    // under them; on "weigh" the crown and the coins glow together, under them x + 2, which swells
-    // as the voice says it.
+    // under them; on "weigh" the crown and the coins glow together, under them x + 2, each sign of which
+    // swells, lightly, on its own word as the voice reads it: x, then +, then 2 (asked 2026-12-04: "the
+    // voice we are talking about plus sign, that plus sign should also highlight"; the whole label
+    // swelled at once on "x" until then).
     const l46 = CQ.T("l4-6");
     const said6 = say("l4-6");
     await R.when(untilSaid(l46, "crown"));
@@ -922,8 +924,14 @@
     CQ.audio.play("ui.pop");
     await R.when(untilSaid(l46, "coins weigh"));
     look(() => panEls("left")().concat(lx));
+    const swell = (el) => CQ.anim(el, [{ scale: "1" }, { scale: "1.22", offset: 0.4 }, { scale: "1" }], { duration: 560, easing: "ease-out", keep: false });
+    const [lxPlus, lxTwo] = lx.querySelectorAll(".xl-s");
     await R.when(untilSaid(l46, "weigh x"));
-    CQ.anim(lx, [{ scale: "1" }, { scale: "1.18", offset: 0.4 }, { scale: "1" }], { duration: 700, easing: "ease-out", keep: false });
+    swell(lxX);
+    await R.when(untilSaid(l46, "x +"));
+    swell(lxPlus);
+    await R.when(untilSaid(l46, "+ 2"));
+    swell(lxTwo);
     await said6;
     b.clearGlow();
     // "They balance 7 units on the other side.": 7 comes under the right pan, and its seven coins glow,
@@ -956,12 +964,25 @@
     const px = (e) => parseFloat(getComputedStyle(e).fontSize);
     const k0 = (px(lx) * CQ.camera.z) / 90;
     const k1 = px(strip) / 90;
+    // Each sign glows softly, in gold, as the voice says it: x, +, 2 (while x + 2 is flying in, so its
+    // flying copy lights too), then 7 as it lands; the = comes in green with the level beam as ever. They
+    // go back to plain as the strip glides on to the formula screen (asked 2026-12-04: "This
+    // plus sign should also highlight with the voice").
+    let flying = null; // x + 2's flying copy, while it flies
+    const sayLit = (id, k) => {
+      strip.querySelector(`.st[data-id="${id}"]`).classList.add("said");
+      const s = k != null && flying && flying.querySelectorAll(".sg")[k];
+      if (s) s.classList.add("said");
+    };
     const flyIn = async (i, label) => {
       const from = CQ.centerOf(label);
-      const f = CQ.el("div", "piece " + ["a", "b", "c"][i], null, [CQ.rich("x + 2"), "=", "7"][i]);
+      const x2 = `<span class="sg">${CQ.rich("x")}</span> <span class="sg">+</span> <span class="sg">${CQ.rich("2")}</span>`;
+      const f = CQ.el("div", "piece " + ["a", "b", "c"][i], null, [x2, "=", '<span class="sg">7</span>'][i]);
+      flying = f;
       CQ.hideNow(label); // gone as its copy leaves it, never left fading behind it
       CQ.audio.play("ui.swoosh");
       await R.when(CQ.fly(CQ.ui.layer, f, from, targets[i], { duration: 650, arc: -110, scaleFrom: k0, scaleTo: k1 }));
+      if (flying === f) flying = null;
       slots[i].classList.add("in");
       CQ.audio.play("ui.pop");
     };
@@ -969,6 +990,11 @@
     const said8 = say("l4-8", { hold: 2600 }); // key moment: the scene became an equation
     await R.when(untilSaid(l48, "So, x"));
     const first = flyIn(0, lx); // x + 2, from under the left pan
+    sayLit("x", 0);
+    await R.when(untilSaid(l48, "x +"));
+    sayLit("plus", 1);
+    await R.when(untilSaid(l48, "+ 2"));
+    sayLit("two", 2);
     await R.when(untilSaid(l48, "2 ="));
     await first;
     // =, with the level beam
@@ -979,10 +1005,12 @@
     CQ.audio.play("correct");
     setTimeout(() => b.beam.classList.remove("eq-lit"), 1800);
     await R.when(untilSaid(l48, "= 7"));
-    await flyIn(2, r7); // 7, from under the right pan
+    const last = flyIn(2, r7); // 7, from under the right pan
+    sayLit("seven", 0);
+    await last;
     lx.remove();
     r7.remove();
-    await said8;
+    await said8; // (the signs go back to plain as the strip glides to the board: .eq-strip.to-board)
     b.beam.classList.remove("eq-lit");
     // Straight on into the formula screen, with no jump (review, 2026-11-13: "Animate the balance moving
     // left and the equation moving right to avoid a sudden layout jump"): as the view glides until the

@@ -25,9 +25,6 @@
 }
 
 :root {
-  /* the colour link (design review, 2026-11-23): on the maths screens (below, "the colour link") x is the
-     crown's gold; everywhere else it is the text's own colour (numbers always are: no silver) */
-  --x-ink: currentColor;
   --ink: #1b3a44;
   --lhs: #177070;
   --rhs: #b97a16;
@@ -1225,7 +1222,8 @@ html[data-shade] .stage-edge::after {
 }
 /* Level 4's x + 2 under the left pan, built with the voice: x, then + 2 (js/flow.js, runL4a) */
 .wlabel .xl-x,
-.wlabel .xl-rest {
+.wlabel .xl-rest,
+.wlabel .xl-s {
   display: inline-block;
 }
 /* the x's own face (taller lines than the round letters) never makes a label's line taller: x + 2 under
@@ -1733,29 +1731,17 @@ html.reduced-motion .cap-text .ch {
 .mini-bal .mb-pan {
   transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.thought.tip .mb-beam,
-.pr-scale.tip .mb-beam {
+.thought.tip .mb-beam {
   transform: rotate(14deg);
 }
-.thought.tip .mb-pan-l,
-.pr-scale.tip .mb-pan-l {
+.thought.tip .mb-pan-l {
   transform: var(--tl); /* where the pan goes when the beam tips (set in js/world.js) */
 }
-.thought.tip .mb-pan-r,
-.pr-scale.tip .mb-pan-r {
+.thought.tip .mb-pan-r {
   transform: var(--tr);
 }
-/* Practice's balance, at the right of the board (design review, 2026-11-23: "keep a scale visible in
-   Practice"): level, and a moment tipped at a wrong answer */
-.pr-scale {
-  position: absolute;
-  left: 1662px;
-  top: 470px;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.35));
-}
-/* the side of the equation on each of its pans, and what a step does rising off both (design review,
-   2026-11-23) */
+/* words standing on a small balance's pan (CQ.miniBalance's tag; practice's small balance, which had the
+   equation's sides on its pans, was taken off on 2026-12-04) */
 .mini-tag {
   position: absolute;
   left: 0;
@@ -1768,15 +1754,6 @@ html.reduced-motion .cap-text .ch {
 }
 .mini-tag .frac {
   font-size: 0.8em;
-}
-.pr-scale-mark {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font: 800 40px/1 var(--font);
-  color: #8fd3ff;
-  text-shadow: var(--scene-line);
-  white-space: nowrap;
-  pointer-events: none;
 }
 .pr-slash {
   position: absolute;
@@ -2304,6 +2281,24 @@ html.reduced-motion .hand-ring.b {
 .eq-strip .st {
   display: inline-block;
 }
+/* a sign of x + 2 = 7 as the voice says it ("So, x + 2 = 7."): it glows softly in the gold of a lit sign,
+   keeping its outline, in the strip and on x + 2's flying copy (asked 2026-12-04: "This plus sign should
+   also highlight with the voice"; js/flow.js, runL4a, sayLit); on the way to the formula screen it goes
+   back to plain with the rest of the strip, as the dark comes in */
+.eq-strip .st.said,
+.piece .sg.said {
+  color: #ffd84d;
+  text-shadow: var(--scene-line), 0 0 0.12em rgba(255, 200, 40, 0.65);
+}
+.eq-strip:not(.to-board) .st,
+.piece .sg {
+  transition: color 0.35s ease-out, text-shadow 0.35s ease-out;
+}
+.eq-strip.to-board .st.said {
+  color: #fffaf0;
+  text-shadow: none;
+  transition: color 1.2s ease, text-shadow 1.2s ease;
+}
 .eq-strip.to-board,
 .eq-strip.to-board .es.b {
   color: #fffaf0;
@@ -2381,6 +2376,12 @@ html.reduced-motion .hand-ring.b {
      Zippy, scale or jungle": the blurred jungle shows through, most at the edges; it was 0.88–0.94 dark.
      The bright words and numbers have the scene's dark outline, so they stay easy to read) */
   background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.8) 0%, rgba(5, 16, 24, 0.68) 62%, rgba(5, 16, 24, 0.5) 100%);
+}
+/* practice's six equations: a calm, even dark, only the faintest jungle at the edges, with the balance and
+   Grumble gone from behind it (asked 2026-12-04: "background distracting"; js/activities.js,
+   activityPractice) */
+.activity.practice-act > .nb-dim:not(.light) {
+  background: radial-gradient(ellipse 70% 66% at 50% 52%, rgba(5, 16, 24, 0.9) 0%, rgba(5, 16, 24, 0.86) 62%, rgba(5, 16, 24, 0.78) 100%);
 }
 .nb-content {
   position: absolute;
@@ -2595,8 +2596,10 @@ html.reduced-motion .hand-ring.b {
    another in reviews 2026-11-18/19 and 2026-11-25 to 11-27). At the end, on the same screen, x = 4 is written in under it
    all, red (not a solution) or green (the solution) (review, 2026-11-20: "Do not make separate screen…
    X is equal to 4 come downside in red"; the working had faded away, leaving x = 4 by itself:
-   2026-11-18/19). */
-.notebook .nb-row.try {
+   2026-11-18/19). The try is gold only while its own line is said ("Let's try x = 4. Find…", .now, till
+   "Find"), then plain like the rows under it, so its x never looks lit all through the check (asked
+   2026-12-04: "x is highlighted every time"). */
+.notebook .nb-row.try.now {
   color: #ffd84d;
 }
 .notebook .nb-row.try .tw {
@@ -2661,11 +2664,14 @@ html.reduced-motion .hand-ring.b {
 }
 /* a sign named by its label (Level 4's "variable", "constant") takes the label's colour and glows softly
    in it as the label comes in (review, 2026-11-13: "highlighting each matching symbol"); the + named
-   "addition" stays plain, its label joined to it by its line (asked 2026-11-19: "plus sign will not
-   highlighted") */
+   "addition" too, in its label's blue (asked 2026-12-04; it stayed plain from 2026-11-19) */
 .notebook .tok.lit-var {
   color: #ffd84d;
   text-shadow: 0 0 10px rgba(255, 216, 77, 0.8), 0 0 26px rgba(255, 190, 40, 0.5);
+}
+.notebook .tok.lit-op {
+  color: #7cc8ff;
+  text-shadow: 0 0 10px rgba(124, 200, 255, 0.85), 0 0 26px rgba(80, 170, 255, 0.55);
 }
 .notebook .tok.lit-const {
   color: #ffa65e;
@@ -2704,7 +2710,7 @@ html.reduced-motion .hand-ring.b {
   --c: #ffd84d;
 }
 .notebook .op {
-  --c: #cfdce2;
+  --c: #7cc8ff; /* "addition": its tag, line and the lit + (a pale grey-blue, #cfdce2, until 2026-12-04) */
 }
 .notebook .const {
   --c: #ffa65e;
@@ -2963,6 +2969,11 @@ body.checking .cp-side.try .tw {
 }
 body.checking .cp-side.try .xval {
   display: inline-block;
+}
+/* once the voice moves on to the left-hand side, the try goes back to the plain ink of the rows round it
+   (js/ui.js, checkPanel.lhsRow): x is lit only while it is talked about (asked 2026-12-04) */
+body.checking .cp-side.try.past > * {
+  color: inherit; /* (the LHS and RHS rows' own ink) */
 }
 /* the ending, under all the working on the same screen: x = 4 in red, not a solution; x = 6 in green,
    the solution (review, 2026-11-20: "X is equal to 4 come downside in red") */
@@ -3548,10 +3559,11 @@ body.solving .eb-row.final {
 }
 
 /* ---------------------------------------------------------------- Practice: try a few equations */
+/* (the whole width, now that no small balance stands at its right: 2026-12-04; it was 220–1700) */
 .pr-board {
-  left: 220px;
+  left: 120px;
   top: 162px;
-  width: 1480px;
+  width: 1680px;
   height: 888px;
 }
 /* the working and the number tiles under it, together in the middle of the board: as rows come and go,
@@ -4521,6 +4533,11 @@ html.lite #title .t-drift {
   box-shadow: none;
   text-shadow: 0 0 8px rgba(255, 216, 77, 0.7), 0 0 24px rgba(255, 190, 40, 0.45);
 }
+/* the recap's = lit as the voice says "the equals sign" (asked 2026-12-04), in the gold of a lit sign */
+.activity .tok.glow-eq {
+  color: #ffd84d;
+  text-shadow: 0 0 8px rgba(255, 216, 77, 0.7), 0 0 24px rgba(255, 190, 40, 0.45);
+}
 /* The whole statement pointed out (the recap's Equation): it glows green, the Equation's colour,
    breathing, each sign keeping its own colour. */
 .activity .tok.look-eq {
@@ -5042,52 +5059,13 @@ html.reduced-motion .thought.tip .ms-alarm {
   background-color: rgba(255, 143, 128, 0.14);
 }
 
-/* ---------------------------------------------------------------- the colour link (design review, 2026-11-23) */
-/* "Colour x the same as the crown…, everywhere": on the dark maths screens (the formula screen, the check,
-   Levels 8–9's working, the activities' equations, practice and its balance) x is the crown's gold. A part
-   that is lit or coloured keeps its own colour, x too (the LHS teal, the RHS orange, a highlight, a
-   verdict). The numbers are in the text's own bright ink, like + and =. (They were the silver of the
-   review's silver coin, each number in a span.cn from js/engine.js CQ.rich; the coin went back to the old
-   gold one, and the user found the silver numbers hard to read, 2026-11-23: "this text is not looking
-   visible properly", the label activity's 4, 3 and 19 grey against the hazy blue mountains behind them.
-   No grey or silver text on the scene.) */
-.v {
-  color: var(--x-ink);
-}
-.nb-content,
-body.checking .check-panel,
-.eq-board,
-.activity .pr-work,
-.activity .label-eq,
-.activity .rc-eq,
-.eq-strip,
-.mini-tag {
-  --x-ink: #ffd84d;
-}
-.hl,
-.lit,
-.lhs,
-.rhs,
-.faded,
-.same:not(.unmark),
-.hot:not(.unmark),
-.mark-new:not(.unmark),
-.final,
-.pulse,
-.x-lit,
-.lit-ok,
-.lit-no,
-.try,
-.subbed,
-.xval,
-.glow-var,
-.glow-lhs,
-.glow-rhs,
-.glow-const,
-.look-eq,
-.cancelled {
-  --x-ink: currentColor;
-}
+/* ---------------------------------------------------------------- x in the text's own ink */
+/* x is written in the same ink as the numbers, + and = around it, on every screen, and turns gold only
+   while it is lit (asked 2026-12-04: "x har time highlighted hai", x was gold on every dark maths screen,
+   so it looked lit all the time and a real highlight of it stood out from nothing). From the design review
+   of 2026-11-23 ("Colour x the same as the crown…, everywhere") to 2026-12-04 it was the crown's gold
+   there. Numbers are never silver or grey on the scene (2026-11-23: "this text is not looking visible
+   properly"). */
 
 /* While a line is being said the game takes no tap or drag yet (CQ.turn, js/engine.js: the child's turn
    comes when the voice has ended): nothing in it shows a grab or pointer cursor meanwhile, except what is
