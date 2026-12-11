@@ -1660,17 +1660,21 @@
     // 2026-11-08: "Keep this interaction on the previous screen… The learner performs the action, and
     // the equation updates alongside it"; it used to go back to the whole scene, where one drag took
     // both off). Two small trays come in under the pans and both 8 bars glow gently: "Drag an 8 bar off
-    // each side of the balance." As each lands on its tray, − 8 is written on its side of the equation
-    // (x + 8 − 8 = 8 + 15 − 8, its = under the others), and that side's two that cancel are struck
-    // through and fade back, + 8 − 8 at the left, 8 + and − 8 at the right, so what stays bright reads
-    // x = 15 (design review, 2026-11-23: "Show the cancelling… animate +6 − 6 cancelling (strike-through
-    // or fade)", as in practice; asked for this screen 2026-11-25). The first leaves the balance tipped;
-    // then "Now remove 8 from the other side.", the other bar lit up; the second levels it.
+    // each side of the balance." As the first lands on its tray, the next row is written, that side
+    // only, with its − 8 (x + 8 − 8); its = and the other side wait unseen in their places (review of
+    // 2026-12-11: "= ke baad x + 10 nahi aana chahiye", as in Part 2: the working never runs ahead of the
+    // balance, and x + 8 − 8 = 8 + 15 was not true while the other 8 was still on). As the second lands,
+    // they are written in (= 8 + 15 − 8, its = under the others). Each side, once written, has its two
+    // that cancel struck through and faded back, + 8 − 8 at the left, 8 + and − 8 at the right, so what
+    // stays bright reads x = 15 (design review, 2026-11-23: "Show the cancelling… animate +6 − 6
+    // cancelling (strike-through or fade)", as in practice; asked for this screen 2026-11-25). The first
+    // leaves the balance tipped; then "Now remove 8 from the other side.", the other bar lit up; the
+    // second levels it.
     const trays = makeTrays();
     say("l8-8-drag", { advance: "none" });
-    const minus = (s) => (s === "left" ? ".eb-l .both" : ".eb-r .both"); // (a side's − 8: its −, and the 8 in its box)
+    const rest = (s) => (s === "left" ? ".eb-eq, .eb-r" : ".eb-l, .eb-eq"); // (the = and the side not yet taken from)
     await takeOffEach(8, trays, {
-      off: (s, n) => R.when(n === 1 ? eb.set("x + 8 {{− 8}} = 8 + 15 {{− 8}}", { hold: minus(s === "left" ? "right" : "left"), each: 40 }) : eb.reveal(minus(s))).then(() => R.when(eb.cancel(s))),
+      off: (s, n) => R.when(n === 1 ? eb.set("x + 8 {{− 8}} = 8 + 15 {{− 8}}", { hold: rest(s), each: 40 }) : eb.writeHeld(40)).then(() => R.when(eb.cancel(s))),
       next: () => say("l8-other", { advance: "none" }),
     });
     CQ.audio.play("balance.level");
@@ -1824,15 +1828,16 @@
     // The child takes them off right here, one side at a time, with the working in view, as in Level 8
     // (review, 2026-11-08: "Keep the whole solving sequence on the same learning screen"; it used to go
     // back to the whole scene, where one drag took both off): two small trays under the pans, "Drag a 4
-    // bar off each side of the balance.", − 4 written on each side as its bar comes off, and that side's
-    // two that cancel struck through and faded back (+ 4 − 4 at the left, 4 + and − 4 at the right:
-    // eqBoard.cancel, asked 2026-11-25), "Now remove 4 from the other side." after the first; then the
-    // trays go, with the bars on them.
+    // bar off each side of the balance.", the side whose bar comes off first written with its − 4, its =
+    // and the other side only once that side's bar is off too (review of 2026-12-11, as in Level 8), and
+    // each side's two that cancel struck through and faded back (+ 4 − 4 at the left, 4 + and − 4 at the
+    // right: eqBoard.cancel, asked 2026-11-25), "Now remove 4 from the other side." after the first; then
+    // the trays go, with the bars on them.
     const ledges = makeTrays();
     say("l9-5-drag", { advance: "none" });
-    const minus = (s) => (s === "left" ? ".eb-l .both" : ".eb-r .both"); // (a side's − 4: its −, and the 4 in its box)
+    const rest = (s) => (s === "left" ? ".eb-eq, .eb-r" : ".eb-l, .eb-eq"); // (the = and the side not yet taken from)
     await takeOffEach(4, ledges, {
-      off: (s, n) => R.when(n === 1 ? eb.set("2x + 4 {{− 4}} = 4 + 14 {{− 4}}", { hold: minus(s === "left" ? "right" : "left"), each: 40 }) : eb.reveal(minus(s))).then(() => R.when(eb.cancel(s))),
+      off: (s, n) => R.when(n === 1 ? eb.set("2x + 4 {{− 4}} = 4 + 14 {{− 4}}", { hold: rest(s), each: 40 }) : eb.writeHeld(40)).then(() => R.when(eb.cancel(s))),
       next: () => say("l9-other", { advance: "none" }),
     });
     CQ.audio.play("balance.level");

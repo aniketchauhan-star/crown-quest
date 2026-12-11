@@ -2221,13 +2221,14 @@
   // The working of Levels 8 and 9, shown like the formula screen (asked 2026-11-05): the view glides
   // until the balance stands at the left, bright, and the steps are written at the right, one row under
   // another, each one written in; the earlier rows fade back a little. The child takes bars off with the
-  // working in view, and each − 8 (− 4) is written as its bar comes off (set's hold, then reveal:
-  // review, 2026-11-08).
+  // working in view, and each side's − 8 (− 4) is written as its bar comes off (review, 2026-11-08), the
+  // row's = and other side only once that side's bar is off too (set's hold, then writeHeld: review of
+  // 2026-12-11).
   // Its size (asked 2026-11-25, of Level 8's x + 8 = 23 and x + 8 = 8 + 15 small at the balance's right,
   // dark room all round them: "the equation should big its small"; it had been 80 px all along): like
   // practice's working (js/activities.js), the biggest at which the rows it holds fit the board, BIG at
   // most, found by putting them into an unseen copy of the working. It changes only as a new row comes
-  // in, sized for the rows so far and that one, whole (with the parts it holds back for reveal), and the
+  // in, sized for the rows so far and that one, whole (with the parts it holds back for writeHeld), and the
   // rows already there glide to it: smaller as a longer row comes (Level 8's x + 8 − 8 = 8 + 15 − 8).
   // Where (asked 2026-11-25 again, of the same two rows low at the balance's right: "This equation
   // should right side in middle and it should big"): the block of rows stands in the middle of the room
@@ -2349,7 +2350,10 @@
     },
     // The next step: a new row under the others, written in, while the earlier rows fade back.
     // opts.same: the last row changes instead (a highlight); opts.final: the answer (green);
-    // opts.hold: a selector for parts of the row left out until reveal() (taking no room meanwhile);
+    // opts.hold: a selector for parts of the row (.eb-l, .eb-eq, .eb-r) that wait unseen in their places
+    // until writeHeld(), the rest written in now (Levels 8–9: the side whose bar came off first, its = and
+    // the other side only once that side's bar is off too; review of 2026-12-11, "x + 10 should not come
+    // after =" while the other pan still has it);
     // opts.each: ms per letter as it is written in (55); opts.onWrite [selector, fn(el, i)]: fn runs for
     // each part of the row matching the selector as its first letter is written (Level 9: each x with
     // its crown).
@@ -2374,7 +2378,10 @@
       row.eqText = text;
       row.innerHTML = this.rowHTML(text);
       row.classList.toggle("final", !!opts.final);
-      if (opts.hold) row.querySelectorAll(opts.hold).forEach((e) => (e.style.display = "none"));
+      // (held: unseen, but in their places, so the row's = stays under the others and nothing moves as
+      // they are written in)
+      row.held = opts.hold ? [...row.querySelectorAll(opts.hold)] : null;
+      if (row.held) row.held.forEach((e) => (e.style.visibility = "hidden"));
       if (before) {
         const k = CQ.stage.scale || 1;
         const s = was / this.size; // (each row was that many times its new size)
@@ -2400,7 +2407,11 @@
       // opts.parts = [{ text, cue }] with opts.line: the row is written part by part, each part as the
       // voice of the line says its word (review, 2026-11-16: "jab VO bole 7 tb 7 aana chahie")
       if (opts.parts && CQ.writeOut) return CQ.writeOut(row, opts.parts, opts.line, each + 15);
-      const took = CQ.writeIn ? CQ.writeIn(row, 0, each) : 0;
+      let took = 0;
+      if (CQ.writeIn) {
+        if (row.held) [...row.children].filter((e) => !row.held.includes(e)).forEach((e) => (took = CQ.writeIn(e, took, each)));
+        else took = CQ.writeIn(row, 0, each);
+      }
       if (opts.onWrite) {
         const [sel, fn] = opts.onWrite;
         const chars = Array.from(row.querySelectorAll(".wch"));
@@ -2491,22 +2502,21 @@
       both.querySelectorAll(".same").forEach((e) => e.classList.add("unmark"));
       await CQ.sleep(300);
     },
-    // Parts of the last row left out by set's hold come in, gently: what stands beside them glides
-    // over to make room (the left side grows to the left, its = staying under the others).
-    reveal(sel) {
+    // The parts of the last row held back by set (opts.hold) written in, in their places, one after
+    // another, letter by letter, in the order they read (the =, then the right side with its − 8; or the
+    // left side, then the =). each: ms per letter (55). Resolves when they are.
+    writeHeld(each) {
       const row = this.el.lastElementChild;
-      const els = row ? [...row.querySelectorAll(sel)].filter((e) => e.style.display === "none") : [];
-      if (!els.length) return Promise.resolve();
-      const parts = [...row.children];
-      const was = parts.map((e) => e.getBoundingClientRect().left);
-      els.forEach((e) => (e.style.display = ""));
-      parts.forEach((e, i) => {
-        const dx = (was[i] - e.getBoundingClientRect().left) / CQ.stage.scale;
-        if (Math.abs(dx) > 0.5) CQ.anim(e, [{ transform: `translateX(${dx}px)` }, { transform: "translateX(0px)" }], { duration: 520, easing: CQ.EASE.out, keep: false });
-      });
-      els.forEach((e) => CQ.anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: CQ.EASE.out, keep: false }));
+      const parts = (row && row.held) || [];
+      if (row) row.held = null;
+      if (!parts.length) return Promise.resolve();
       CQ.audio.play("ui.pop", { volume: 0.6 });
-      return CQ.sleep(520);
+      let at = 0;
+      parts.forEach((e) => {
+        e.style.visibility = "";
+        if (CQ.writeIn) at = CQ.writeIn(e, at, each || 55);
+      });
+      return CQ.sleep(at);
     },
     hide(now) {
       // (a chapter jump: the scene, the blur and the camera are put back by the reset)
